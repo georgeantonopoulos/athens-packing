@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🧳 Athens Packing</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#1a1028;--card:#2a1f3d;--accent:#f59e0b;--green:#22c55e;--text:#f5f0ff;--muted:#a78bfa;--border:#3d2e5c}
+body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#1a1028 0%,#2d1b4e 40%,#4a1942 100%);color:var(--text);min-height:100vh;padding:0 0 80px}
+header{position:sticky;top:0;z-index:100;background:rgba(26,16,40,.95);backdrop-filter:blur(12px);padding:16px;border-bottom:1px solid var(--border)}
+h1{font-size:1.4em;text-align:center;margin-bottom:10px}
+.progress-wrap{background:var(--card);border-radius:12px;height:28px;overflow:hidden;position:relative}
+.progress-bar{height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:12px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.progress-text{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:.85em;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.celebration{display:none;text-align:center;padding:20px;font-size:1.3em;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.category{margin:12px;border-radius:16px;background:var(--card);overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.cat-header{padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-size:1.1em;font-weight:700;user-select:none;-webkit-user-select:none}
+.cat-header .emoji{font-size:1.4em;margin-right:8px}
+.cat-header .count{font-size:.8em;color:var(--muted);font-weight:400}
+.cat-header .arrow{transition:transform .3s;font-size:.8em;color:var(--muted)}
+.cat-header.collapsed .arrow{transform:rotate(-90deg)}
+.cat-items{padding:0 12px 12px}
+.cat-items.hidden{display:none}
+.item{display:flex;align-items:center;padding:12px 8px;border-bottom:1px solid var(--border);gap:12px;transition:opacity .3s}
+.item:last-child{border-bottom:none}
+.item.checked{opacity:.5}
+.item.checked .item-text{text-decoration:line-through}
+.cb{width:28px;height:28px;border-radius:8px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s;font-size:16px;-webkit-tap-highlight-color:transparent}
+.cb.on{background:var(--green);border-color:var(--green);animation:bounce .4s}
+@keyframes bounce{0%{transform:scale(1)}30%{transform:scale(1.3)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+.item-text{flex:1;font-size:.95em;line-height:1.3}
+.warn{color:#fbbf24;font-size:.75em}
+.confetti{position:fixed;pointer-events:none;z-index:999}
+.confetti span{position:absolute;width:8px;height:8px;border-radius:50%;animation:fall 1s ease-out forwards;opacity:0}
+@keyframes fall{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(120px) scale(0)}}
+footer{text-align:center;padding:20px;margin-top:20px}
+footer button{background:var(--border);color:var(--text);border:none;padding:12px 24px;border-radius:12px;font-size:.9em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+footer button:active{transform:scale(.95)}
+</style>
+</head>
+<body>
+<header>
+<h1>🧳 Athens Packing — Mar 24</h1>
+<div class="progress-wrap"><div class="progress-bar" id="bar"></div><div class="progress-text" id="barText"></div></div>
+<div class="celebration" id="celeb">🎉 All packed! You're ready for Athens!</div>
+</header>
+<main id="app"></main>
+<footer><button onclick="resetAll()">🔄 Reset All</button></footer>
+<script>
+const DATA=[
+{cat:"🖥️ Tech",items:["MacBook Pro + charger","Portable monitor + cable","USB-C hub + ethernet adapter","Mouse","AirPods Pro","Over-ear headphones","Phone charger + wireless pad","EU power strip","UK→EU plug adapter x2","Portable SSD / hard drive"]},
+{cat:"💼 Work",items:["Passport (George)","Passport (Maya)","Passport (Christopher)","Travel insurance docs","Boarding passes (9YH8N5)","Notebook + pen"]},
+{cat:"👔 Clothes",items:["T-shirts x8","Long sleeve shirts x3","Jeans / trousers x3","Smart outfit x1","Light jacket / hoodie","Underwear x10","Socks x10","Trainers","Sandals / smart shoes","Gym shorts + tee","Swimwear (kids)","Pyjamas x2"]},
+{cat:"💊 Medicine",items:["Elvanse (full month) ⚠️","Paracetamol","Ibuprofen","Antihistamine","Plasters / first aid","Vitamins","Kids medicine (if any)"]},
+{cat:"🧴 Toiletries",items:["Toothbrush + paste x3","Razor / shaver","Deodorant","SPF 30+","Shampoo (travel size)","Wet wipes"]},
+{cat:"🐕 Lexie Prep",items:["Drop at Pili (Tue 7:30am)","Enough food for Pili","Lexie meds / flea treatment info","Lexie harness + lead","Pili has emergency vet number"]},
+{cat:"🏠 House Prep",items:["Bins out","Fridge cleared","Heating off / timer set","Windows locked","Plant water (if any)","Mail — ask neighbour"]},
+{cat:"🎒 Kids",items:["Toys for plane","iPads + chargers","Headphones (kids)","Snacks for plane","Water bottles","Comfort items (blankets etc)","Books / colouring"]}
+];
+const KEY='athens-packing-v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{}');
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function sid(cat,i){return cat.replace(/[^a-z]/gi,'')+'-'+i}
+function totalChecked(){let t=0,c=0;DATA.forEach(g=>g.items.forEach((_,i)=>{t++;if(state[sid(g.cat,i)])c++}));return{t,c}}
+function updateBar(){const{t,c}=totalChecked();const pct=Math.round(c/t*100);document.getElementById('bar').style.width=pct+'%';document.getElementById('barText').textContent=c+'/'+t+' packed ('+pct+'%)';document.getElementById('celeb').style.display=pct===100?'block':'none'}
+function confetti(x,y){const el=document.createElement('div');el.className='confetti';el.style.left=x+'px';el.style.top=y+'px';const cols=['#f59e0b','#22c55e','#ec4899','#3b82f6','#f43f5e','#a78bfa'];for(let i=0;i<8;i++){const s=document.createElement('span');s.style.background=cols[i%cols.length];s.style.left=(Math.random()*40-20)+'px';s.style.animationDelay=(Math.random()*.2)+'s';el.appendChild(s)}document.body.appendChild(el);setTimeout(()=>el.remove(),1200)}
+function toggle(cat,i,ev){const k=sid(cat,i);state[k]=!state[k];save();render();if(state[k]&&ev){const r=ev.target.getBoundingClientRect();confetti(r.left+14,r.top+14)}}
+function toggleCat(catEl){const items=catEl.nextElementSibling;items.classList.toggle('hidden');catEl.classList.toggle('collapsed')}
+function render(){const app=document.getElementById('app');app.innerHTML='';DATA.forEach(g=>{const sec=document.createElement('div');sec.className='category';const checked=g.items.filter((_,i)=>state[sid(g.cat,i)]).length;const hdr=document.createElement('div');hdr.className='cat-header'+(checked===g.items.length?' collapsed':'');hdr.innerHTML='<span><span class="emoji">'+g.cat.split(' ')[0]+'</span>'+g.cat.slice(g.cat.indexOf(' ')+1)+' <span class="count">'+checked+'/'+g.items.length+'</span></span><span class="arrow">▼</span>';hdr.onclick=()=>toggleCat(hdr);const list=document.createElement('div');list.className='cat-items'+(checked===g.items.length?' hidden':'');g.items.forEach((item,i)=>{const k=sid(g.cat,i);const row=document.createElement('div');row.className='item'+(state[k]?' checked':'');const cb=document.createElement('div');cb.className='cb'+(state[k]?' on':'');cb.textContent=state[k]?'✓':'';cb.onclick=(e)=>{e.stopPropagation();toggle(g.cat,i,e)};const txt=document.createElement('div');txt.className='item-text';txt.innerHTML=item.includes('⚠️')?item.replace('⚠️','<span class="warn"> ⚠️ CRITICAL</span>'):item;row.appendChild(cb);row.appendChild(txt);list.appendChild(row)});sec.appendChild(hdr);sec.appendChild(list);app.appendChild(sec)});updateBar()}
+function resetAll(){if(confirm('Reset all packing progress?')){state={};save();render()}}
+render();
+</script>
+</body>
+</html>
